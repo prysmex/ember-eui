@@ -1,5 +1,11 @@
 # @ember-eui/flatpickr
 
+## 16.6.0
+
+### Minor Changes
+
+- 42145e1: Released with `@ember-eui/core` 16.6.0 to keep all packages on the same version; no changes in this package.
+
 ## 16.5.0
 
 ### Minor Changes

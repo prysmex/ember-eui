@@ -321,7 +321,8 @@ a calendar day (`YYYY-MM-DD`) or a moment in time (an instant).
 | `@clear` | `@onClear`: the clear button empties the value there |
 | `@disabled`, `@ariaLabel` | `@disabled`, `aria-label` |
 | `@disableMobile={{true}}` | `@native={{false}}` (see "On phones" below) |
-| `@onOpen`, `@onClose`, `@onReady` | none |
+| `@onOpen`, `@onClose` | `@onCalendarOpen`, `@onCalendarClose` (no arguments; not with `@inline` or the OS picker) |
+| `@onReady` | none |
 | `@mode="range"` | two pickers in an [`EuiDatePickerRange`](/docs/core/docs/forms/date-picker-range); for one calendar holding both ends, stay on flatpickr |
 | `@mode="multiple"`, `@weekNumbers` | none: stay on flatpickr |
 | `EuiFieldText` arguments (`@icon`, `@fullWidth`, `@compressed`, `@isInvalid`, `@isLoading`, `@readOnly`, `@controlOnly`, `@inputRef`, `@id`) | the same, with `@iconType` for `@icon` |
@@ -340,7 +341,8 @@ a calendar day (`YYYY-MM-DD`) or a moment in time (an instant).
 | `@defaultDate` | `@openToDate` |
 | `@bound={{false}}` with `@container` | `@inline={{true}}` |
 | `@theme` | `@calendarClass` |
-| `@onOpen`, `@onClose`, `@onDraw`, `@register`, `@moment` | none |
+| `@onOpen`, `@onClose` | `@onCalendarOpen`, `@onCalendarClose` |
+| `@onDraw`, `@register`, `@moment` | none |
 | `EuiFieldText` arguments, `<:prepend>` and `<:append>` | the same |
 
 ### Converting values
@@ -422,6 +424,8 @@ calendar with `@inline`.
 | `@onChange` | `(value: string \| null) => void` |  | Called with the new value (`YYYY-MM-DD`, a UTC ISO instant ending in `Z`, or `HH:mm`), or `null` when the text is emptied. Never with a day or time that cannot be chosen, never per keystroke. |
 | `@onClear` | `() => void` |  | Shows the clear button while there is a value; empty the value there. |
 | `@onInputError` | `(error: EuiDatePickerInputError) => void` |  | Called when committed text cannot be read, or names a day or time that cannot be chosen. `@onChange` is not called then. |
+| `@onCalendarOpen` | `() => void` |  | Called when the calendar's popover opens (upstream `onCalendarOpen`). Not with `@inline` or the OS picker (`@native`), which have no popover. |
+| `@onCalendarClose` | `() => void` |  | Called when the calendar's popover closes, however it closes: a pick, Enter, Escape, a press outside, focus leaving (upstream `onCalendarClose`). Not when the picker is removed while open. |
 | `@showTimeSelect` | `boolean` |  | A time list beside the calendar: the value becomes an instant, shown in `@timeZone`. |
 | `@showTimeSelectOnly` | `boolean` |  | Only a time list, no calendar: the value becomes a time of day, `HH:mm`. Wins over `@showTimeSelect`. |
 | `@timeIntervals` | `number` | `30` | Minutes between the entries of the time list, from midnight. |

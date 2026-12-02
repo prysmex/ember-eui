@@ -153,6 +153,10 @@ export interface EuiDatePickerSignature {
     onClear?: () => void;
     /** Called when committed text cannot be read, or names a day or time that cannot be chosen. `@onChange` is not called then. */
     onInputError?: (error: EuiDatePickerInputError) => void;
+    /** Called when the calendar's popover opens (upstream `onCalendarOpen`). Not with `@inline` or the OS picker (`@native`), which have no popover. */
+    onCalendarOpen?: () => void;
+    /** Called when the calendar's popover closes, however it closes: a pick, Enter, Escape, a press outside, focus leaving (upstream `onCalendarClose`). Not when the picker is removed while open. */
+    onCalendarClose?: () => void;
 
     /** A time list beside the calendar: the value becomes an instant, shown in `@timeZone`. */
     showTimeSelect?: boolean;
@@ -446,7 +450,19 @@ export default class EuiDatePicker extends Component<EuiDatePickerSignature> {
   @tracked private typed: { text: string; over: string | null } | null = null;
   /** The reason committed text was refused, while that text is shown. */
   @tracked private inputError: EuiDatePickerInputErrorReason | null = null;
-  @tracked isOpen = false;
+  @tracked private openState = false;
+
+  /** The calendar's popover is open. Every change goes through here, so `@onCalendarOpen` and `@onCalendarClose` are called once per change. */
+  get isOpen(): boolean {
+    return this.openState;
+  }
+
+  set isOpen(open: boolean) {
+    if (open === this.openState) return;
+    this.openState = open;
+    if (open) this.args.onCalendarOpen?.();
+    else this.args.onCalendarClose?.();
+  }
   /** Focus is in the calendar: its focus trap holds it (DESIGN 7.3). */
   @tracked private trapActive = false;
   @tracked private hasFocus = false;

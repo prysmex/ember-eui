@@ -19,6 +19,8 @@ import { resolveBorealisTheme } from '#src/utils/eui/theme.ts';
 import type { DropResult } from '#src/components/eui-drag-drop-context.gts';
 import type { EuiBorealisOverrides } from '#src/utils/eui/theme.ts';
 
+import { FLEX_END, FLEX_START } from '../../helpers/flex-alignment.ts';
+
 const light = resolveBorealisTheme('light').euiTheme;
 const dark = resolveBorealisTheme('dark').euiTheme;
 const TRANSPARENT = 'rgba(0, 0, 0, 0)';
@@ -215,14 +217,14 @@ module('Integration | Component | eui-resizable-dnd (Borealis)', function (hooks
       await wait();
       before = getComputedStyle(button, '::before');
       assert.strictEqual(before.height, '12px');
-      assert.strictEqual(getComputedStyle(button).alignItems, 'flex-start');
+      assert.strictEqual(getComputedStyle(button).alignItems, FLEX_START);
       assert.strictEqual(getComputedStyle(button).marginLeft, '0px', 'both: no overlap');
       assert.strictEqual(getComputedStyle(button).marginRight, '0px');
 
       state.align = 'end';
       state.scrollbars = 'after';
       await rerender();
-      assert.strictEqual(getComputedStyle(button).alignItems, 'flex-end');
+      assert.strictEqual(getComputedStyle(button).alignItems, FLEX_END);
       assert.strictEqual(getComputedStyle(button).marginLeft, '-8px', 'after: no overlap of the panel after');
       assert.strictEqual(getComputedStyle(button).marginRight, '0px');
     });

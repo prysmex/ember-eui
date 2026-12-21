@@ -35,6 +35,8 @@ import type {
   EuiBorealisOverrides
 } from '#src/utils/eui/theme.ts';
 
+import { FLEX_END, FLEX_START } from '../../helpers/flex-alignment.ts';
+
 const lightContext = resolveBorealisTheme('light');
 const darkContext = resolveBorealisTheme('dark');
 const light = lightContext.euiTheme;
@@ -237,9 +239,9 @@ module('Integration | Component | Borealis cards', function (hooks) {
       </template>
     );
     const cases: [string, string, string][] = [
-      ['[data-left]', 'start', 'flex-start'],
+      ['[data-left]', 'start', FLEX_START],
       ['[data-center]', 'center', 'center'],
-      ['[data-right]', 'end', 'flex-end']
+      ['[data-right]', 'end', FLEX_END]
     ];
     for (const [selector, textAlign, alignItems] of cases) {
       const computed = style(this.element, selector);
@@ -268,7 +270,7 @@ module('Integration | Component | Borealis cards', function (hooks) {
       'horizontal cards ignore textAlign'
     );
     assert.strictEqual(style(horizontal, '.euiCard__main').flexDirection, 'row');
-    assert.strictEqual(style(horizontal, '.euiCard__main').alignItems, 'flex-start');
+    assert.strictEqual(style(horizontal, '.euiCard__main').alignItems, FLEX_START);
     assert.dom('.euiCard__image', horizontal).doesNotExist('no image');
     assert.dom('.euiCard__footer', horizontal).doesNotExist('no footer');
     const icon = style(horizontal, '.euiCard__icon');

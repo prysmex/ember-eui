@@ -33,6 +33,8 @@ import type {
   EuiBorealisOverrides
 } from '#src/utils/eui/theme.ts';
 
+import { FLEX_START } from '../../helpers/flex-alignment.ts';
+
 const lightContext = resolveBorealisTheme('light');
 const light = lightContext.euiTheme;
 const dark = resolveBorealisTheme('dark').euiTheme;
@@ -670,7 +672,7 @@ module('Borealis selectable and suggest', function (hooks) {
     const root = this.element;
     const plain = getComputedStyle(el(root, '.plain'));
     assert.strictEqual(plain.display, 'flex');
-    assert.strictEqual(plain.alignItems, 'flex-start');
+    assert.strictEqual(plain.alignItems, FLEX_START);
     close(assert, parseFloat(plain.fontSize), remPx(12), 'xs');
     assert.strictEqual(plain.lineHeight, light.size.base);
     assert.strictEqual(plain.color, rgb(light.colors.textParagraph));

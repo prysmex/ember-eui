@@ -10,6 +10,8 @@ import EuiPageTemplate, {
 import EuiEmotionProvider from '#src/components/eui-emotion-provider.gts';
 import { resolveBorealisTheme } from '#src/utils/eui/theme.ts';
 
+import { FLEX_END } from '../../helpers/flex-alignment.ts';
+
 const SIDEBARS = [false, true];
 const HEADERS = [false, true];
 const MODES = [false, true, 'noscroll'] as const;
@@ -313,7 +315,7 @@ module('Integration | Component | eui-page-template', function (hooks) {
         });
         assert
           .dom('.custom-header .euiPageHeaderContent__top')
-          .hasStyle({ alignItems: 'flex-end' });
+          .hasStyle({ alignItems: FLEX_END });
         assert.dom('.custom-title').hasText('Custom title');
         assert.dom('.euiBreadcrumbs').includesText('Home');
         if (sidebar)

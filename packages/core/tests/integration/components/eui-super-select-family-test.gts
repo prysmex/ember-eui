@@ -21,6 +21,8 @@ import type { EuiSuperSelectOption } from '#src/components/eui-super-select.gts'
 import type { EuiColorMode } from '#src/utils/emotion/theme.ts';
 import type { EuiBorealisOverrides } from '#src/utils/eui/theme.ts';
 
+import { FLEX_START } from '../../helpers/flex-alignment.ts';
+
 const lightContext = resolveBorealisTheme('light');
 const light = lightContext.euiTheme;
 // High contrast replaces border tokens (upstream useHighContrastModifications).
@@ -418,7 +420,7 @@ module('Integration | Component | Borealis super select', function (hooks) {
     assert.strictEqual(items().length, 2, 'options without a value are skipped (upstream)');
     assert.strictEqual(css(items()[0]!).borderBottomStyle, 'none');
     assert.dom(items()[0]).doesNotHaveClass('euiSuperSelect__item--hasDividers');
-    assert.strictEqual(css(q('.euiListItemLayout__content', items()[0])).alignItems, 'flex-start');
+    assert.strictEqual(css(q('.euiListItemLayout__content', items()[0])).alignItems, FLEX_START);
   });
 
   test('keyboard: open with arrows/Space, skip disabled options without wrapping, highlight, activedescendant, Tab picks', async function (assert) {

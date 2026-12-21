@@ -18,6 +18,8 @@ import type {
   Pagination
 } from '#src/components/eui-basic-table.gts';
 
+import { FLEX_END } from '../../helpers/flex-alignment.ts';
+
 interface User {
   id: number;
   name: string;
@@ -110,7 +112,7 @@ module('Integration | Component | Borealis basic table', function (hooks) {
     // numbers are right aligned (upstream data type profile), explicit align wins
     const content = (n: number) =>
       getComputedStyle(document.querySelector(`tbody tr:first-child > :nth-child(${n}) .euiTableCellContent`)!);
-    assert.strictEqual(content(2).justifyContent, 'flex-end');
+    assert.strictEqual(content(2).justifyContent, FLEX_END);
     assert.strictEqual(content(1).justifyContent, 'normal', 'left (the default)');
     assert.strictEqual(content(7).justifyContent, 'center');
 
@@ -487,7 +489,7 @@ module('Integration | Component | Borealis basic table', function (hooks) {
       </template>
     );
     assert.deepEqual(texts('.light tfoot td'), ['Total', '41', '']);
-    assert.dom('.light tfoot td:nth-child(2) .euiTableCellContent').hasStyle({ justifyContent: 'flex-end' });
+    assert.dom('.light tfoot td:nth-child(2) .euiTableCellContent').hasStyle({ justifyContent: FLEX_END });
 
     const wrapper = (scope: string) =>
       getComputedStyle(document.querySelector(`.${scope} [data-test-subj="euiBasicTablePanelledWrapper"]`)!);

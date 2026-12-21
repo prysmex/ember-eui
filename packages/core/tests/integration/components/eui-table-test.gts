@@ -18,6 +18,8 @@ import EuiTableRowCell from '#src/components/eui-table-row-cell.gts';
 import EuiTableRowCellCheckbox from '#src/components/eui-table-row-cell-checkbox.gts';
 import EuiTableSortMobile from '#src/components/eui-table-sort-mobile.gts';
 
+import { FLEX_END } from '../../helpers/flex-alignment.ts';
+
 module('Integration | Component | eui-table', function (hooks) {
   setupRenderingTest(hooks);
 
@@ -56,7 +58,7 @@ module('Integration | Component | eui-table', function (hooks) {
     assert.dom('th.euiTableHeaderCell').hasAttribute('scope', 'col').hasAttribute('role', 'columnheader');
     assert.dom('th.euiTableHeaderCell:nth-child(2)').hasAttribute('style', 'width: 40%');
     // --alignRight class -> computed flex alignment; header text span is upstream's eui-textTruncate.
-    assert.dom('th.euiTableHeaderCell:nth-child(3) .euiTableCellContent').hasStyle({ justifyContent: 'flex-end' });
+    assert.dom('th.euiTableHeaderCell:nth-child(3) .euiTableCellContent').hasStyle({ justifyContent: FLEX_END });
     assert.dom('th.euiTableHeaderCell:nth-child(3) .eui-textTruncate').hasAttribute('title', 'Amount; In euros');
     assert.dom('tr.euiTableRow').hasClass('euiTableRow-isSelected').hasClass('euiTableRow-isSelectable');
     assert.dom('th.euiTableRowCell').hasAttribute('scope', 'row');

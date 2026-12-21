@@ -33,6 +33,8 @@ import { resolveBorealisTheme } from '#src/utils/eui/theme.ts';
 import type { EuiColorMode } from '#src/utils/emotion/theme.ts';
 import type { EuiBorealisOverrides } from '#src/utils/eui/theme.ts';
 
+import { FLEX_START } from '../../helpers/flex-alignment.ts';
+
 const lightContext = resolveBorealisTheme('light');
 const darkContext = resolveBorealisTheme('dark');
 const light = lightContext.euiTheme;
@@ -575,7 +577,7 @@ module('Integration | Component | Borealis inline edit, split button, form appen
       assert.strictEqual(css(button).color, rgb(light.colors.textParagraph));
       assert.strictEqual(css(button).paddingInlineStart, '12px');
       const content = el('.euiButtonEmpty__content', button);
-      assert.strictEqual(css(content).justifyContent, 'flex-start');
+      assert.strictEqual(css(content).justifyContent, FLEX_START);
       assert.strictEqual(box(content).width, box(button).width - 24, 'content fills the control');
       const value = el('.eui-textTruncate', button);
       assert.strictEqual(css(value).flexGrow, '1', 'text is a content flex item (no text wrapper)');

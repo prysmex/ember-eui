@@ -1,7 +1,5 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { A } from '@ember/array';
-import { hash } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { action, set } from '@ember/object';
 import didInsert from '@ember/render-modifiers/modifiers/did-insert';
@@ -141,7 +139,7 @@ export interface ValidatedFormSignature {
 }
 
 export default class ValidatedFormComponent extends Component<ValidatedFormSignature> {
-  @tracked childComponents: ReturnType<typeof A<ValidatedFormChild>> = A<ValidatedFormChild>([]);
+  @tracked childComponents: ValidatedFormChild[] = [];
   //cache to only notify if changed
   lastIsValid?: boolean;
   lastIsTouched?: boolean;
@@ -175,14 +173,19 @@ export default class ValidatedFormComponent extends Component<ValidatedFormSigna
   private touchedChildren = new Set<ValidatedFormChild>();
 
   addChild(child: ValidatedFormChild) {
-    this.childComponents.pushObject(child);
+    this.childComponents.push(child);
     this.children.add(child);
     this.updateChild(child);
     this.triggerValidityChange();
   }
 
   removeChild(child: ValidatedFormChild) {
-    this.childComponents.removeObject(child);
+    const index = this.childComponents.indexOf(child);
+
+    if (index !== -1) {
+      this.childComponents.splice(index, 1);
+    }
+
     this.children.delete(child);
     this.invalidChildren.delete(child);
     this.touchedChildren.delete(child);

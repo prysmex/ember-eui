@@ -6,7 +6,6 @@ import { attachToFocusTraps } from '../../-private/focus-trap-registry.ts';
 import { service } from '@ember/service';
 import { htmlSafe } from '@ember/template';
 
-//@ts-expect-error
 import { VerticalCollection } from '@html-next/vertical-collection';
 import EmberPowerSelectOptions from 'ember-power-select/components/power-select/options';
 import emberPowerSelectIsGroup from 'ember-power-select/helpers/ember-power-select-is-group';
@@ -460,13 +459,7 @@ export default class EuiComboBoxOptionsComponent extends EmberPowerSelectOptions
         </div>
       {{else}}
         {{! template-lint-disable }}
-        <VerticalCollection
-          @items={{this.flattedOptions}}
-          @tagName="div"
-          @estimateHeight={{this.rowHeight}}
-          @staticHeight={{this.staticHeight}}
-          @renderAll={{this.isAuto}}
-          @bufferSize={{3}}
+        <div
           role="listbox"
           data-combo-box-list={{@select.uniqueId}}
           data-test-subj="comboBoxOptionsList"
@@ -478,6 +471,13 @@ export default class EuiComboBoxOptionsComponent extends EmberPowerSelectOptions
           ...attributes
           aria-multiselectable={{this.ariaMultiselectable}}
           aria-label={{if @listboxAriaLabel @listboxAriaLabel}}
+        >
+        <VerticalCollection
+          @items={{this.flattedOptions}}
+          @estimateHeight={{this.rowHeight}}
+          @staticHeight={{this.staticHeight}}
+          @renderAll={{this.isAuto}}
+          @bufferSize={{3}}
           as |opt index|
         >
           {{! template-lint-enable }}
@@ -580,6 +580,7 @@ export default class EuiComboBoxOptionsComponent extends EmberPowerSelectOptions
             {{/let}}
           {{/if}}
         </VerticalCollection>
+        </div>
       {{/if}}
     {{/let}}
   </template>

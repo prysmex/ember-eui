@@ -3,7 +3,6 @@ import { cached } from '@glimmer/tracking';
 import { helper } from '@ember/component/helper';
 import { concat } from '@ember/helper';
 
-//@ts-expect-error
 import { VerticalCollection } from '@html-next/vertical-collection';
 import style from 'ember-style-modifier/modifiers/style';
 
@@ -17,7 +16,9 @@ import type { EuiRenderNode as EuiRenderNodeType } from '../../-private/eui-rend
 
 import type { RefractorNode } from 'refractor/core';
 
-export interface VirtualizedCodeBlockSignature<T> {
+export interface VirtualizedCodeBlockSignature<
+  T extends RefractorNode = RefractorNode
+> {
   Element: HTMLPreElement;
   // We accept an array of items, one per row
   Args: {
@@ -48,7 +49,9 @@ export interface VirtualizedCodeBlockSignature<T> {
   };
 }
 
-export default class EuiCodeBlockVirtualizedComponent<T> extends Component<
+export default class EuiCodeBlockVirtualizedComponent<
+  T extends RefractorNode = RefractorNode
+> extends Component<
   VirtualizedCodeBlockSignature<T>
 > {
   /**
@@ -116,17 +119,17 @@ export default class EuiCodeBlockVirtualizedComponent<T> extends Component<
           style="position: relative;"
           id={{theID}}
           ...attributes
-        >{{#if @label}}<div class={{@labelClass}}>{{@label}}</div>{{/if}}<VerticalCollection
-            @items={{@data}}
-            @tagName="code"
+        >{{#if @label}}<div class={{@labelClass}}>{{@label}}</div>{{/if}}<code
             class={{@codeClass}}
             data-code-language={{@language}}
+          ><VerticalCollection
+            @items={{@data}}
             @estimateHeight={{@rowHeight}}
             @bufferSize={{40}}
             @staticHeight={{true}}
             @containerSelector={{concat "#" theID}}
             as |opt index|
-          >{{#let (this.row opt index @rowHeight) as |row|}}{{row.element}}{{#if row.placeholder}}{{#in-element row.placeholder insertBefore=null}}<Annotation @lineNumber={{row.lineNumber}}><EuiRenderNode @value={{this.annotationFor row.lineNumber}} /></Annotation>{{/in-element}}{{/if}}{{/let}}</VerticalCollection></pre>
+          >{{#let (this.row opt index @rowHeight) as |row|}}{{row.element}}{{#if row.placeholder}}{{#in-element row.placeholder insertBefore=null}}<Annotation @lineNumber={{row.lineNumber}}><EuiRenderNode @value={{this.annotationFor row.lineNumber}} /></Annotation>{{/in-element}}{{/if}}{{/let}}</VerticalCollection></code></pre>
       </EuiAutoSizer>
     {{/let}}
   </template>

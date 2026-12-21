@@ -777,4 +777,34 @@ module('Integration | Component | eui-combo-box', function (hooks) {
       assert.deepEqual(optionTexts(), ['Apple', 'Cherry']);
     });
   });
+
+  test('scrolling the options renders the rows that come into view', async function (assert) {
+    const many = Array.from({ length: 200 }, (_, i) => `Option ${i}`);
+    const state = new State();
+
+    await render(
+      <template>
+        <EuiComboBox
+          @options={{many}}
+          @selectedOptions={{state.selected}}
+          @onChange={{state.onChange}}
+          as |option|
+        >{{option}}</EuiComboBox>
+      </template>
+    );
+    await open();
+
+    assert.dom('[role="listbox"]', document.body).exists({ count: 1 });
+    assert.true(optionTexts().length < 50, 'renders a window of the options');
+    assert.false(optionTexts().includes('Option 199'));
+
+    const list = document.querySelector('.euiComboBoxOptionsList')!;
+    list.scrollTop = list.scrollHeight;
+    await waitUntil(() => optionTexts().includes('Option 199'));
+
+    assert.false(optionTexts().includes('Option 0'), 'the first rows left');
+
+    await choose('Option 199');
+    assert.deepEqual(state.changes, [['Option 199']]);
+  });
 });

@@ -1,5 +1,12 @@
 # @ember-eui/core
 
+## 16.6.1
+
+### Patch Changes
+
+- 1e96e7a: The `validatable-control` modifier no longer uses the deprecated `typeOf` from `@ember/utils`.
+- 5d3c25b: Update `@html-next/vertical-collection` to 6.0.0, a Glimmer component without the APIs Ember 8 removes. It no longer renders a wrapper, so EuiComboBox's list and EuiCodeBlock's virtualized `<code>` render their own element; these no longer have Ember's generated `id` and `ember-view` class.
+
 ## 16.6.0
 
 ### Minor Changes

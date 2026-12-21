@@ -1,5 +1,11 @@
 # @ember-eui/validated-form
 
+## 16.6.1
+
+### Patch Changes
+
+- c1f6c7a: ValidatedForm keeps its children in a native array instead of `A()` from `@ember/array`, which Ember 8 removes.
+
 ## 16.6.0
 
 ### Minor Changes

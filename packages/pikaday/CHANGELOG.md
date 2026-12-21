@@ -1,5 +1,11 @@
 # @ember-eui/pikaday
 
+## 16.6.1
+
+### Patch Changes
+
+- 1e96e7a: Released with `@ember-eui/core` 16.6.1 to keep all packages on the same version; no changes in this package.
+
 ## 16.6.0
 
 ### Minor Changes

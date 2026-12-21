@@ -18,6 +18,8 @@ import type {
   EuiBorealisOverrides
 } from '#src/utils/eui/theme.ts';
 
+import { FLEX_START } from '../../helpers/flex-alignment.ts';
+
 const light = resolveBorealisTheme('light').euiTheme;
 const dark = resolveBorealisTheme('dark').euiTheme;
 const TRANSPARENT = 'rgba(0, 0, 0, 0)';
@@ -215,7 +217,7 @@ module('Integration | Component | Borealis checkables (checkbox, radio, switch)'
     assert.strictEqual(input.cursor, 'pointer');
     assert.strictEqual(style(root, '[data-test="disabled"]').cursor, 'not-allowed');
     assert.strictEqual(style(root, '.euiCheckbox').display, 'flex');
-    assert.strictEqual(style(root, '.euiCheckbox').alignItems, 'flex-start');
+    assert.strictEqual(style(root, '.euiCheckbox').alignItems, FLEX_START);
     assert.dom('.euiCheckbox--compressed, .euiCheckbox--noLabel').doesNotExist('no legacy modifiers');
   });
 

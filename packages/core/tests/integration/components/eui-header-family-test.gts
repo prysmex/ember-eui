@@ -36,6 +36,8 @@ import type {
   EuiBorealisOverrides
 } from '#src/utils/eui/theme.ts';
 
+import { FLEX_START } from '../../helpers/flex-alignment.ts';
+
 const light = resolveBorealisTheme('light').euiTheme;
 const dark = resolveBorealisTheme('dark').euiTheme;
 
@@ -609,7 +611,7 @@ module('Integration | Component | Borealis header family', function (hooks) {
     assert.dom('.euiHeaderLinks__mobileList', document.body).exists();
     const link = css('.euiHeaderLinks__mobileList [data-test-a]');
     assert.strictEqual(link.display, 'block', 'mobile links are full-width blocks');
-    assert.strictEqual(css('.euiHeaderLinks__mobileList [data-test-a] > .euiButtonEmpty__content').justifyContent, 'flex-start');
+    assert.strictEqual(css('.euiHeaderLinks__mobileList [data-test-a] > .euiButtonEmpty__content').justifyContent, FLEX_START);
     assert.true(
       Math.abs(box('.euiHeaderLinks__mobileList [data-test-a]').width - box('.euiHeaderLinks__mobileList').width) < 1,
       'link spans the list'

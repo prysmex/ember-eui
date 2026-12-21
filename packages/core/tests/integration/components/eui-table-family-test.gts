@@ -35,6 +35,8 @@ import type { TableAlignment } from '#src/-private/table.ts';
 import type { EuiColorMode } from '#src/utils/emotion/theme.ts';
 import type { EuiBorealisOverrides } from '#src/utils/eui/theme.ts';
 
+import { FLEX_END } from '../../helpers/flex-alignment.ts';
+
 const lightContext = resolveBorealisTheme('light');
 const light = lightContext.euiTheme;
 const dark = resolveBorealisTheme('dark').euiTheme;
@@ -299,7 +301,7 @@ module('Integration | Component | Borealis table family', function (hooks) {
       state.align = align;
       await settled();
       const content = style('[data-cell] .euiTableCellContent');
-      const expected = { left: 'normal', center: 'center', right: 'flex-end' }[align];
+      const expected = { left: 'normal', center: 'center', right: FLEX_END }[align];
       assert.strictEqual(content.justifyContent, expected, `${align} justify`);
       assert.strictEqual(content.textAlign, { left: 'start', center: 'center', right: 'end' }[align], `${align} text-align`);
     }
@@ -400,7 +402,7 @@ module('Integration | Component | Borealis table family', function (hooks) {
     assert.dom('[data-plain]').doesNotHaveAria('sort');
     assert.dom('[data-plain] button').doesNotExist();
     assert.dom('[data-plain] .euiTableSortIcon').doesNotExist();
-    assert.strictEqual(style('[data-plain] .euiTableCellContent').justifyContent, 'flex-end');
+    assert.strictEqual(style('[data-plain] .euiTableCellContent').justifyContent, FLEX_END);
     assert.strictEqual(el('[data-plain]').getAttribute('style'), 'width: 25%');
 
     assert.dom('[data-readonly] button').doesNotExist('read-only headers are not buttons');
@@ -558,7 +560,7 @@ module('Integration | Component | Borealis table family', function (hooks) {
     assert.dom('[data-hidden]').exists();
     assert.dom('[data-only]').doesNotExist();
     assert.dom('[data-block]').hasText('Desktop');
-    assert.strictEqual(style('[data-name] .euiTableCellContent').justifyContent, 'flex-end');
+    assert.strictEqual(style('[data-name] .euiTableCellContent').justifyContent, FLEX_END);
     assert.strictEqual(el('[data-name]').getAttribute('style'), 'width: 30%');
     assert.strictEqual(el('[data-actions]').getAttribute('style'), 'width: 100px');
     assert.dom('[data-header-mobile]').doesNotExist('mobile header hidden on desktop');

@@ -7,6 +7,8 @@ import EuiContextMenu from '#src/components/eui-context-menu.gts';
 import EuiContextMenuItem from '#src/components/eui-context-menu-item.gts';
 import EuiContextMenuPanel from '#src/components/eui-context-menu-panel.gts';
 
+import { FLEX_START } from '../../helpers/flex-alignment.ts';
+
 /** Panels slide (Borealis animations); wait until only the new one is left. */
 const transitioned = () => waitUntil(() => document.querySelectorAll('.euiContextMenuPanel').length === 1);
 
@@ -57,7 +59,7 @@ module('Integration | Component | eui-context-menu', function (hooks) {
 
     // the legacy `euiContextMenu__itemLayout--top` wrapper class is gone;
     // upstream aligns the prepended icon
-    assert.dom('.top .euiListItemLayout__prepend').hasStyle({ alignSelf: 'flex-start' });
+    assert.dom('.top .euiListItemLayout__prepend').hasStyle({ alignSelf: FLEX_START });
     assert.dom('.center .euiListItemLayout__prepend').hasStyle({ alignSelf: 'center' });
   });
 

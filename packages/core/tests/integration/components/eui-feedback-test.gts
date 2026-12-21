@@ -30,6 +30,8 @@ import type {
   EuiBorealisOverrides
 } from '#src/utils/eui/theme.ts';
 
+import { FLEX_START } from '../../helpers/flex-alignment.ts';
+
 const light = resolveBorealisTheme('light').euiTheme;
 const dark = resolveBorealisTheme('dark').euiTheme;
 
@@ -713,7 +715,7 @@ module('Integration | Component | Borealis feedback', function (hooks) {
     assert.dom(regular).hasTagName('li').hasClass('euiComment');
     assert.strictEqual(getComputedStyle(regular).display, 'flex');
     const iconColumn = regular.firstElementChild as HTMLElement;
-    assert.strictEqual(getComputedStyle(iconColumn).alignItems, 'flex-start', 'regular: top aligned');
+    assert.strictEqual(getComputedStyle(iconColumn).alignItems, FLEX_START, 'regular: top aligned');
     assert.strictEqual(getComputedStyle(iconColumn).marginRight, light.size.base);
     // The vertical timeline line between avatars (upstream EuiTimeline)
     const line = getComputedStyle(iconColumn, '::before');

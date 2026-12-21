@@ -19,6 +19,8 @@ import type {
   EuiBorealisOverrides
 } from '#src/utils/eui/theme.ts';
 
+import { FLEX_START } from '../../helpers/flex-alignment.ts';
+
 const light = resolveBorealisTheme('light').euiTheme;
 
 function el(selector: string): HTMLElement {
@@ -132,8 +134,8 @@ module('Integration | Component | Borealis timeline', function (hooks) {
     assert.strictEqual(el('.euiTimeline'), timeline, 'timeline element is stable');
     assert.strictEqual(el('[data-item]'), item, 'item element is stable');
     assert.strictEqual(css('.euiTimeline').gap, px(light.size.l));
-    assert.strictEqual(css('.euiTimelineItemEvent').alignSelf, 'flex-start');
-    assert.strictEqual(css('.euiTimelineItemIcon').alignItems, 'flex-start');
+    assert.strictEqual(css('.euiTimelineItemEvent').alignSelf, FLEX_START);
+    assert.strictEqual(css('.euiTimelineItemIcon').alignItems, FLEX_START);
   });
 
   test('supports custom icon content, direct subcomponents, attributes and @css', async function (assert) {

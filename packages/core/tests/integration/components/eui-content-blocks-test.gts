@@ -30,6 +30,8 @@ import type {
   EuiBorealisOverrides
 } from '#src/utils/eui/theme.ts';
 
+import { FLEX_END, FLEX_START } from '../../helpers/flex-alignment.ts';
+
 const light = resolveBorealisTheme('light').euiTheme;
 const dark = resolveBorealisTheme('dark').euiTheme;
 
@@ -825,7 +827,7 @@ module('Integration | Component | Borealis content blocks', function (hooks) {
     assert.strictEqual(getComputedStyle(root).textAlign, large ? 'start' : 'center');
     assert.strictEqual(
       getComputedStyle(actions).justifyContent,
-      large ? 'flex-start' : 'center'
+      large ? FLEX_START : 'center'
     );
     const icon = el(this.element, '.euiEmptyPrompt__icon');
     if (large) {
@@ -1025,14 +1027,14 @@ module('Integration | Component | Borealis content blocks', function (hooks) {
     };
     assert.deepEqual(order(), ['description', 'title', 'children']);
     assert.strictEqual(getComputedStyle(root).textAlign, 'start');
-    assert.strictEqual(getComputedStyle(root).alignItems, 'flex-start');
+    assert.strictEqual(getComputedStyle(root).alignItems, FLEX_START);
     assert.strictEqual(edge('[data-ltr]').start, 0, 'left aligned in LTR');
     assert.strictEqual(edge('[data-rtl]').end, 0, 'left is the start edge: right in RTL');
 
     state.align = 'right';
     await settled();
     assert.strictEqual(getComputedStyle(root).textAlign, 'end');
-    assert.strictEqual(getComputedStyle(root).alignItems, 'flex-end');
+    assert.strictEqual(getComputedStyle(root).alignItems, FLEX_END);
     assert.strictEqual(edge('[data-ltr]').end, 0);
 
     state.align = 'center';

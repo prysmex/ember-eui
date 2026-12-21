@@ -34,6 +34,8 @@ import type {
   EuiBorealisOverrides
 } from '#src/utils/eui/theme.ts';
 
+import { FLEX_END } from '../../helpers/flex-alignment.ts';
+
 const light = resolveBorealisTheme('light').euiTheme;
 const dark = resolveBorealisTheme('dark').euiTheme;
 const noop = () => {};
@@ -237,7 +239,7 @@ module('Integration | Component | Borealis modal and flyout', function (hooks) {
     const footer = el(modal, '.euiModalFooter');
     assert.dom(footer).hasStyle({
       display: 'flex',
-      justifyContent: 'flex-end',
+      justifyContent: FLEX_END,
       paddingTop: light.size.base,
       paddingBottom: light.size.l,
       paddingLeft: light.size.l,

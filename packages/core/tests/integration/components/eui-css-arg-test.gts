@@ -38,6 +38,8 @@ import { euiClass } from '#src/utils/eui/styles.ts';
 import type { EuiCss } from '#src/utils/eui/styles.ts';
 import type { TOC } from '@ember/component/template-only';
 
+import { FLEX_END, FLEX_START } from '../../helpers/flex-alignment.ts';
+
 /*
  * `@css` is composed last into the component's own Emotion class (like
  * upstream's `css` prop), so a caller's declarations win over the
@@ -117,7 +119,7 @@ const CASES: Case[] = [
     target: () => $('[data-probe] .euiButton__content'),
     property: 'justifyContent',
     css: (n) => ({ justifyContent: n === 1 ? 'flex-start' : 'flex-end' }),
-    expected: (n) => (n === 1 ? 'flex-start' : 'flex-end')
+    expected: (n) => (n === 1 ? FLEX_START : FLEX_END)
   },
   {
     name: 'EuiButtonEmpty',
@@ -133,7 +135,7 @@ const CASES: Case[] = [
     target: () => $('[data-probe] .euiButtonEmpty__content'),
     property: 'justifyContent',
     css: (n) => ({ justifyContent: n === 1 ? 'flex-start' : 'flex-end' }),
-    expected: (n) => (n === 1 ? 'flex-start' : 'flex-end')
+    expected: (n) => (n === 1 ? FLEX_START : FLEX_END)
   },
   {
     name: 'EuiBadge',

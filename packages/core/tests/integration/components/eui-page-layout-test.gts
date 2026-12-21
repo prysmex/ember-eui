@@ -29,6 +29,8 @@ import type {
 } from '#src/utils/eui/page-layout.ts';
 import type { EuiBorealisOverrides } from '#src/utils/eui/theme.ts';
 
+import { FLEX_END, FLEX_START } from '../../helpers/flex-alignment.ts';
+
 const light = resolveBorealisTheme('light').euiTheme;
 const dark = resolveBorealisTheme('dark').euiTheme;
 /** Borealis `m` breakpoint; upstream layouts respond below it. */
@@ -468,7 +470,7 @@ module('Integration | Component | Borealis page layout', function (hooks) {
     const wide = inViewport(BREAKPOINT, html);
     try {
       assert.strictEqual(narrow.style('[data-responsive]').flexDirection, 'column');
-      assert.strictEqual(narrow.style('[data-responsive]').alignItems, 'flex-start');
+      assert.strictEqual(narrow.style('[data-responsive]').alignItems, FLEX_START);
       close(
         assert,
         narrow.rect('[data-responsive] [data-b]').top -
@@ -714,8 +716,8 @@ module('Integration | Component | Borealis page layout', function (hooks) {
   test('EuiPageHeader: alignItems, responsive and reverse collapse at the breakpoint, RTL', async function (assert) {
     const alignments = ['top', 'bottom', 'center', 'stretch'] as const;
     const mapped = {
-      top: 'flex-start',
-      bottom: 'flex-end',
+      top: FLEX_START,
+      bottom: FLEX_END,
       center: 'center',
       stretch: 'stretch'
     };

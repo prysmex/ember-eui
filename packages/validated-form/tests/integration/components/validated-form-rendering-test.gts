@@ -163,5 +163,40 @@ module(
       assert.dom('.euiFormRow:nth-of-type(1) input').hasValue('');
       assert.strictEqual(probe.reads, reads, 'the probe was not asked');
     });
+
+    test('unregistering a child that is not registered keeps the others', async function (assert) {
+      const data = new Data();
+      const probe = new Probe();
+      const calls: string[] = [];
+      const onSubmit = () => void calls.push('submit');
+      const onInvalid = () => void calls.push('invalid');
+      const unregisterProbe = (
+        unregister: (child: ValidatedFormChild) => void
+      ) => {
+        unregister(probe as unknown as ValidatedFormChild);
+      };
+
+      await render(
+        <template>
+          <ValidatedForm
+            @onSubmit={{onSubmit}}
+            @onInvalid={{onInvalid}}
+            as |Form|
+          >
+            <Form.FieldText
+              @label="Name"
+              @value={{data.text}}
+              @onChange={{data.setText}}
+              @validations={{hash presence=(hash presence=true)}}
+            />
+            {{unregisterProbe Form.unregister}}
+            <button type="submit">Save</button>
+          </ValidatedForm>
+        </template>
+      );
+      await click('button[type="submit"]');
+
+      assert.deepEqual(calls, ['invalid'], 'the empty field still counts');
+    });
   }
 );

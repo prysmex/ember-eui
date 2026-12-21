@@ -180,7 +180,12 @@ export default class ValidatedFormComponent extends Component<ValidatedFormSigna
   }
 
   removeChild(child: ValidatedFormChild) {
-    this.childComponents.splice(this.childComponents.indexOf(child), 1);
+    const index = this.childComponents.indexOf(child);
+
+    if (index !== -1) {
+      this.childComponents.splice(index, 1);
+    }
+
     this.children.delete(child);
     this.invalidChildren.delete(child);
     this.touchedChildren.delete(child);

@@ -1,6 +1,3 @@
-import { isPresent } from '@ember/utils';
-import { isNone } from '@ember/utils';
-
 import Messages from 'ember-validators/messages';
 
 let cachedRef = null;
@@ -17,11 +14,11 @@ let cachedRef = null;
 export default function getMessages(owner, useCache = true) {
   let messagesModule = Messages;
 
-  if (useCache && isPresent(cachedRef)) {
+  if (useCache && cachedRef != null && cachedRef !== '') {
     return cachedRef;
   }
 
-  if (!isNone(owner)) {
+  if (owner != null && owner != undefined) {
     messagesModule = owner.factoryFor('validator:messages')?.create()
   }
 

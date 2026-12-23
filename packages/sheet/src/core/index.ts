@@ -22,4 +22,4 @@ export * from './rows.ts';
 export * from './groups.ts';
 export * from './csv.ts';
 export * from './import.ts';
-export type { PasteInsert } from './paste-plan.ts';
+export type { CopiedCell, CopiedMatrix, PasteInsert } from './paste-plan.ts';

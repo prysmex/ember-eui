@@ -9,13 +9,15 @@ import {
   planPaste,
   rangeMatrix,
   tileMatrix,
-  toTsv
+  toTsv,
+  valueOf
 } from '../../core/index.ts';
 import { nextTempId, stop } from './util.ts';
 
 import type EuiSheet from '../../components/eui-sheet.gts';
 import type {
   ChangeSet,
+  CopiedCell,
   EuiSheetField,
   PasteInsert,
   Range
@@ -49,8 +51,28 @@ function writeClipboard(text: string): void {
   }
 }
 
+/** The values behind the last text a sheet of this page copied, a row per record. */
+interface CopiedBlock {
+  text: string;
+  /** The sheet it was copied from: only there do its field ids mean the same. */
+  source: object;
+  cells: Required<CopiedCell>[][];
+}
+
+let lastCopy: CopiedBlock | null = null;
+
+/** Clipboards may change the line endings or add a last one. */
+const sameText = (a: string, b: string): boolean => {
+  const plain = (text: string) =>
+    text.replace(/\r\n?/g, '\n').replace(/\n+$/, '');
+  return plain(a) === plain(b);
+};
+
 export default class SheetClipboard<T extends object> {
   sheet: EuiSheet<T>;
+
+  /** Stands for this sheet in `lastCopy`, which must not keep it alive. */
+  private identity = {};
 
   constructor(sheet: EuiSheet<T>) {
     this.sheet = sheet;
@@ -94,7 +116,50 @@ export default class SheetClipboard<T extends object> {
 
   /** The records' visible fields as TSV, in the given order. */
   rowsTsv(records: readonly T[]): string {
-    return toTsv(this.rowsMatrix(records));
+    const text = toTsv(this.rowsMatrix(records));
+    this.remember(text, records, this.sheet.fields.visibleFields);
+    return text;
+  }
+
+  /** Keeps the values behind a copied text, for a paste of the same text (`copiedCells`). */
+  remember(
+    text: string,
+    records: readonly T[],
+    fields: readonly EuiSheetField<T>[]
+  ): void {
+    lastCopy = {
+      text,
+      source: this.identity,
+      cells: records.map((record) =>
+        fields.map((field) => ({
+          value: valueOf(record, field.id),
+          type: field.type ?? 'text',
+          fieldId: field.id
+        }))
+      )
+    };
+  }
+
+  /**
+   * The values `text` was copied from, a cell per cell of `matrix`; null
+   * when the clipboard has something else now.
+   */
+  copiedCells(
+    text: string,
+    matrix: readonly (readonly string[])[]
+  ): CopiedCell[][] | null {
+    if (!lastCopy || !sameText(lastCopy.text, text)) return null;
+    const { cells, source } = lastCopy;
+    if (
+      cells.length !== matrix.length ||
+      cells.some((line, i) => line.length !== matrix[i]!.length)
+    ) {
+      return null;
+    }
+    if (source === this.identity) return cells;
+    return cells.map((line) =>
+      line.map(({ value, type }) => ({ value, type }))
+    );
   }
 
   /** The records' visible fields as copy text, a row per record. */
@@ -140,7 +205,14 @@ export default class SheetClipboard<T extends object> {
   /** The records of a grid range as TSV; '' when it holds none (the add row). */
   rangeTsv(range: Range): string {
     const records = this.sheet.rows.recordRange(range);
-    return toTsv(records ? rangeMatrix(this.sheet.context, records) : []);
+    if (!records) return toTsv([]);
+    const text = toTsv(rangeMatrix(this.sheet.context, records));
+    this.remember(
+      text,
+      this.sheet.args.records.slice(records.top, records.bottom + 1),
+      this.sheet.fields.visibleFields.slice(records.left, records.right + 1)
+    );
+    return text;
   }
 
   /**
@@ -238,11 +310,13 @@ export default class SheetClipboard<T extends object> {
     // a block that fits the selection a whole number of times fills it
     // (its records: a header or an add row inside is no line)
     const selection = this.sheet.rows.recordRange(range);
-    let matrix = tileMatrix(
-      parseTsv(text),
-      selection ? selection.bottom - selection.top + 1 : 1,
-      range.right - range.left + 1
-    );
+    const height = selection ? selection.bottom - selection.top + 1 : 1;
+    const columnCount = range.right - range.left + 1;
+    const block = parseTsv(text);
+    let matrix = tileMatrix(block, height, columnCount);
+    // copied in this app: the values themselves, tiled as their texts
+    const cells = this.copiedCells(text, block);
+    const copied = cells ? tileMatrix(cells, height, columnCount) : undefined;
     // without inserting, lines past the last record are dropped (5.8)
     if (!this.sheet.canInsert) {
       matrix = matrix.slice(
@@ -264,7 +338,11 @@ export default class SheetClipboard<T extends object> {
       right
     };
     const touched = this.sheet.selection.touchedInRecords(pasted, false);
-    const options = insert ? { nextTempId, insert } : { nextTempId };
+    const options = {
+      nextTempId,
+      ...(insert && { insert }),
+      ...(copied && { copied })
+    };
     // every insert (each line on an add row, the lines past the last
     // record from a record row): `@newRecordValues` for the fields the text
     // has no column for, as `appendRows` (decision 10; READINESS.md, the

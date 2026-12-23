@@ -30,10 +30,13 @@ export function safeFileUrl(url: unknown): string | undefined {
  * `attachment`: an array of `{ id, name, url, type?, size?, thumbnailUrl? }`
  * (`[]` when empty). Text cannot become a file: only `''` (a clear) parses.
  * Files are added by `field.upload` (the editor, a drop, files pasted from
- * the clipboard). Copies the URLs, so this is the one type where
- * `parse(copyText(v))` does not give `v`.
+ * the clipboard) or copied from another cell (`pasteValue`). Copies the
+ * URLs, so this is the one type where `parse(copyText(v))` does not give `v`.
  */
 export const attachmentFieldType: FieldType<Value, AttachmentField> = {
+  /** Files past `maxFiles` are dropped, as in an upload. */
+  pasteValue: (value, field) =>
+    field.maxFiles === undefined ? value : value.slice(0, field.maxFiles),
   parse(text, _field, { messages }) {
     if (text.trim() === '') return { value: [] };
     return { error: messages.notAnAttachment() };

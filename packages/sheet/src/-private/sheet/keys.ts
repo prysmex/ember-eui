@@ -60,6 +60,16 @@ function isMenuKey(event: KeyboardEvent): boolean {
   );
 }
 
+/** A one-line text input whose arrows only move the caret (not a list's search box). */
+function isPlainInput(target: EventTarget | null): boolean {
+  return (
+    target instanceof HTMLInputElement &&
+    ['text', 'tel', 'email', 'url', 'search'].includes(target.type) &&
+    target.getAttribute('role') !== 'combobox' &&
+    !target.hasAttribute('aria-expanded')
+  );
+}
+
 export default class SheetKeys<T extends object> {
   sheet: EuiSheet<T>;
 
@@ -674,8 +684,26 @@ export default class SheetKeys<T extends object> {
 
   onEditKeyDown(event: KeyboardEvent): void {
     // a key the editor claims is the editor's: no prevent, no stop, no action
-    if (this.sheet.edit.editing?.type.handlesKey?.(event)) return;
+    const editing = this.sheet.edit.editing;
+    if (editing?.type.handlesKey?.(event)) return;
+    if (
+      editing?.overtyping &&
+      event.key in ARROW_STEPS &&
+      !(event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) &&
+      isPlainInput(event.target)
+    ) {
+      stop(event);
+      const [row, col] = ARROW_STEPS[event.key as keyof typeof ARROW_STEPS];
+      this.sheet.edit.commit({ move: [row, col] });
+      return;
+    }
     switch (event.key) {
+      case 'F2':
+        // the arrows move in the text from now on (or save again)
+        if (!editing || !isPlainInput(event.target)) return;
+        stop(event);
+        editing.overtyping = !editing.overtyping;
+        break;
       case 'Enter':
         stop(event);
         this.sheet.edit.commit({ move: [1, 0] });

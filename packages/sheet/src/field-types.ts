@@ -56,8 +56,8 @@ import {
   CurrencyOptions,
   DateOptions,
   DateTimeOptions,
+  DecimalsOptions,
   DurationOptions,
-  PercentOptions,
   RatingOptions
 } from './-private/field-options/simple-options.gts';
 
@@ -96,7 +96,8 @@ export const textType: EuiSheetFieldType<string, TextField> = {
 export const numberType: EuiSheetFieldType<number | null, NumberField> = {
   ...numberFieldType,
   editor: InputEditor,
-  schema: 'numeric'
+  schema: 'numeric',
+  fieldOptions: DecimalsOptions
 };
 
 /** No editor: Space (navKey) or a click anywhere in the cell toggles it (P7). */
@@ -247,7 +248,7 @@ export const percentType: EuiSheetFieldType<number | null, PercentField> = {
   ...percentFieldType,
   editor: InputEditor,
   schema: 'numeric',
-  fieldOptions: PercentOptions
+  fieldOptions: DecimalsOptions
 };
 
 export const durationType: EuiSheetFieldType<number | null, DurationField> = {

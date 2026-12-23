@@ -280,11 +280,11 @@ export function fillDown<T>(
  * whole selection (a 1×1 block always fills it). Otherwise the block itself:
  * it is pasted at the selection's top-left, sized by the block.
  */
-export function tileMatrix(
-  matrix: readonly (readonly string[])[],
+export function tileMatrix<C = string>(
+  matrix: readonly (readonly C[])[],
   height: number,
   width: number
-): readonly (readonly string[])[] {
+): readonly (readonly C[])[] {
   const blockHeight = matrix.length;
   const blockWidth = matrix[0]?.length ?? 0;
   if (!blockHeight || !blockWidth) return matrix;

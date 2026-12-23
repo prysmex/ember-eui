@@ -143,6 +143,8 @@ export interface SheetMessages {
   shortcutSaveDown: () => string;
   /** 'Save and go right or left (in an editor)' */
   shortcutSaveRight: () => string;
+  /** 'Save and move (after typing over a cell)' */
+  shortcutSaveArrows: () => string;
   /** 'Close the editor without saving' */
   shortcutCancelEdit: () => string;
   /** 'Clear the selected cells' */
@@ -908,6 +910,11 @@ export const sheetMessageTokens: Readonly<
   shortcutSaveRight: {
     token: 'euiSheet.shortcutSaveRight',
     defaultMessage: 'Save and go right or left (in an editor)',
+    params: []
+  },
+  shortcutSaveArrows: {
+    token: 'euiSheet.shortcutSaveArrows',
+    defaultMessage: 'Save and move (after typing over a cell)',
     params: []
   },
   shortcutCancelEdit: {

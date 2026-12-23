@@ -6,7 +6,7 @@ import { isReadOnly, resolveType, sameFieldValue, valueOf } from './fields.ts';
 import { buildPaste } from './paste-plan.ts';
 import { namedBy } from './record-lookup.ts';
 
-import type { PasteInsert } from './paste-plan.ts';
+import type { CopiedMatrix, PasteInsert } from './paste-plan.ts';
 
 import type {
   CellPatch,
@@ -196,13 +196,19 @@ export function clearRange<T>(
  * row. A text the type cannot read gives a rejection instead of a patch.
  * Rows past the end give one insert each when they have at least one
  * accepted or rejected cell; `insert` says where they go and what values
- * and `groupKey` they get (a group's, V03-DESIGN.md 8.5).
+ * and `groupKey` they get (a group's, V03-DESIGN.md 8.5). `copied`, as
+ * large as `matrix`, has the values its texts were copied from: they are
+ * pasted as they are where the field can take them.
  */
 export function pasteMatrix<T>(
   ctx: SheetContext<T>,
   anchor: Pos,
   matrix: readonly (readonly string[])[],
-  options: { nextTempId?: () => string; insert?: PasteInsert } = {}
+  options: {
+    nextTempId?: () => string;
+    insert?: PasteInsert;
+    copied?: CopiedMatrix;
+  } = {}
 ): ChangeSet | null {
   return buildPaste(ctx, anchor, matrix, options).changeSet;
 }

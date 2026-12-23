@@ -183,6 +183,16 @@ export default class SheetCells<T extends object> {
     };
   }
 
+  /** The text an editor opens with when none was rejected: the type's `editText` (default `format`). */
+  editTextOf(record: T, field: EuiSheetField<T>): string {
+    const type = this.sheet.fields.typeOf(field);
+    const context = { record, messages: this.sheet.context.messages };
+    const value = valueOf(record, field.id);
+    return type.editText
+      ? type.editText(value, field, context)
+      : type.format(value, field, context);
+  }
+
   /** `type.link(value)`, when it is a link the sheet opens. */
   linkOf(
     type: EuiSheetFieldType,

@@ -8,7 +8,7 @@ import { commitText } from './change-set.ts';
 import { isReadOnly, resolveType, sameFieldValue, valueOf } from './fields.ts';
 import { buildPaste, partsOf } from './paste-plan.ts';
 
-import type { PasteInsert } from './paste-plan.ts';
+import type { CopiedMatrix, PasteInsert } from './paste-plan.ts';
 
 import type {
   CellPatch,
@@ -62,13 +62,18 @@ function requestsOf<T>(
  * A paste, as `pasteMatrix` writes it, except that a text the type answers
  * `{ unresolved }` for is left out of the change set and returned as a
  * pending cell (a row past the end still gets its insert). `requests`
- * has one entry per field with the distinct texts to resolve.
+ * has one entry per field with the distinct texts to resolve. A cell of
+ * `copied` that can be pasted as it is needs no resolving.
  */
 export function planPaste<T>(
   ctx: SheetContext<T>,
   anchor: Pos,
   matrix: readonly (readonly string[])[],
-  options: { nextTempId?: () => string; insert?: PasteInsert } = {}
+  options: {
+    nextTempId?: () => string;
+    insert?: PasteInsert;
+    copied?: CopiedMatrix;
+  } = {}
 ): ResolvePlan<T> {
   const { changeSet, pending, pendingRecords } = buildPaste(
     ctx,

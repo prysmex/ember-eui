@@ -2,6 +2,7 @@ import {
   compareNumbers,
   finiteOrNull,
   numericSeries,
+  plainNumber,
   readNumber
 } from './numeric.ts';
 
@@ -60,6 +61,11 @@ export const currencyFieldType: FieldType<number | null, CurrencyField> = {
   copyText(value, field) {
     if (value == null) return '';
     return String(value).replace('.', decimalOf(field));
+  },
+  /** Not rounded: an edit must not lose the decimals the cell does not show. */
+  editText(value, field) {
+    if (value == null) return '';
+    return plainNumber(value).replace('.', decimalOf(field));
   },
   validate(value, field, { messages }) {
     if (typeof value !== 'number' || !Number.isFinite(value)) {

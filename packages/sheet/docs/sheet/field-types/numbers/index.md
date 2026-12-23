@@ -14,6 +14,11 @@ code and locale), `percent` (a fraction, `0.25` is 25%) and `duration`
 (seconds, shown as `1:30`). They are right-aligned, sum in a summary and
 continue their series in a fill.
 
+`precision` is the number of decimals a `number`, `currency` or `percent`
+shows. It never rounds the stored value: the editor opens with every
+decimal, and a copy has them all. A `number` without it shows all its
+decimals.
+
 ## Related
 
 - [All field types](/docs/sheet/docs/sheet/field-types)

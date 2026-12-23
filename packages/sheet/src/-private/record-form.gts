@@ -65,7 +65,14 @@ export default class RecordForm extends Component<RecordFormSignature> {
     const field = fieldId && this.fields.find((f) => f.id === fieldId);
     if (field && this.canEdit(field) && this.typeOf(field).editor) {
       const view = args.sheet.cells.cellViewFor(args.record, field);
-      this._editing = new FormEditing(args.record, field.id, null, view.text);
+      this._editing = new FormEditing(
+        args.record,
+        field.id,
+        null,
+        view.rejected
+          ? view.text
+          : args.sheet.cells.editTextOf(args.record, field)
+      );
     }
   }
 
@@ -105,7 +112,10 @@ export default class RecordForm extends Component<RecordFormSignature> {
       this.args.record,
       field.id,
       initialKey,
-      initialKey ?? view.text
+      initialKey ??
+        (view.rejected
+          ? view.text
+          : this.sheet.cells.editTextOf(this.args.record, field))
     );
   };
 

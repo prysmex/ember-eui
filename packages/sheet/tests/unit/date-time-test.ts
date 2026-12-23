@@ -236,20 +236,10 @@ module('Unit | Sheet | dateTime (V03 10.3)', function () {
     assert.strictEqual(compare(null, undefined, field()), 0);
 
     const series = type.series!;
-    assert.deepEqual(
+    assert.strictEqual(
       series([a], 2, field(), 1),
-      ['2026-11-20T15:30:00.000Z', '2026-11-21T15:30:00.000Z'],
-      'one value: by a day'
-    );
-    assert.deepEqual(
-      series([a], 1, field(), -1),
-      ['2026-11-18T15:30:00.000Z'],
-      'upwards'
-    );
-    assert.deepEqual(
-      series(['2026-10-31T14:00:00.000Z'], 1, field(NEW_YORK), 1),
-      ['2026-11-01T15:00:00.000Z'],
-      'a calendar day in the zone: 10:00 stays 10:00 across the DST change'
+      undefined,
+      'one value repeats, as in Airtable'
     );
     const week = '2026-11-26T15:30:00.000Z';
     assert.deepEqual(
@@ -267,7 +257,7 @@ module('Unit | Sheet | dateTime (V03 10.3)', function () {
       undefined,
       'no constant step: copies'
     );
-    assert.strictEqual(series(['x'], 1, field(), 1), undefined);
+    assert.strictEqual(series(['x', a], 1, field(), 1), undefined);
 
     const validate = (value: string, extra: Partial<DateTimeField> = {}) =>
       type.validate!(value, field(extra), context);

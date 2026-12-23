@@ -22,6 +22,15 @@ and its height and width are whole multiples of the block's, the block
 is repeated over the whole selection, as in Excel: one copied cell
 fills every selected cell. Otherwise the block is pasted once.
 
+What was copied in a sheet of the same page keeps its values, not only
+its text. Pasted into the same field, a linked record or a user is the
+same one, with no `@onResolve` and no doubt between two of one name; files
+paste into any `attachment` field, up to its `maxFiles` (the same `{ id, url }` objects: copy
+the file on your server if two records must not share it). Anything else
+is read from the text, and so is a value the target's rules refuse. A type
+of your own whose values can go into another of its fields returns what
+that field takes from `pasteValue(value, field)`.
+
 ## Related
 
 - [Ranges, copy and paste](/docs/sheet/docs/sheet/selection)

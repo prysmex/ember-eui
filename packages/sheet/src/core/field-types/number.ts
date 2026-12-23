@@ -1,9 +1,18 @@
-import { numericSeries } from './numeric.ts';
+import { numericSeries, plainNumber } from './numeric.ts';
 
 import type { FieldType, NumberField } from '../types.ts';
 
 function escape(char: string): string {
   return char === '.' ? '\\.' : char;
+}
+
+/** Every decimal, whatever `precision` shows. */
+function fullText(
+  value: number | null | undefined,
+  field: NumberField
+): string {
+  if (value == null) return '';
+  return plainNumber(value).replace('.', field.decimalSeparator ?? '.');
 }
 
 /**
@@ -31,11 +40,17 @@ export const numberFieldType: FieldType<number | null, NumberField> = {
     }
     return { value: Number(result) };
   },
+  /** With `precision`, that many decimals; the value keeps all of its own. */
   format(value, field) {
     if (value == null) return '';
-    const d = field.decimalSeparator ?? '.';
-    return String(value).replace('.', d);
+    const text =
+      field.precision === undefined
+        ? plainNumber(value)
+        : value.toFixed(field.precision);
+    return text.replace('.', field.decimalSeparator ?? '.');
   },
+  copyText: fullText,
+  editText: fullText,
   validate(value, field, { messages }) {
     if (typeof value !== 'number' || !Number.isFinite(value)) {
       return [messages.notANumber(String(value))];

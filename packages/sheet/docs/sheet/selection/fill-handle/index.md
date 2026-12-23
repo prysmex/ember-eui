@@ -18,9 +18,9 @@ The fill handle is the small square at the bottom-right corner of the
 selected range. Drag it down, up, right or left: the cells it covers
 are outlined, and the release fills them from the range. Numbers
 (number, currency, percent, duration, rating) with a constant step
-continue it (`1, 2` gives `3, 4`); one date continues by a day, and two
-or more dates with a constant step continue it (weekly stays weekly);
-anything else repeats in order. Hold Ctrl or Alt (Option) when you
+continue it (`1, 2` gives `3, 4`), and so do two or more dates (weekly
+stays weekly); anything else repeats in order, one number or one date
+included, as in Airtable. Hold Ctrl or Alt (Option) when you
 release to repeat instead. Escape during the drag cancels it. Values are
 copied as they are (an array too: do not change it in place); across
 fields of different types they go through text, like a paste. A fill is

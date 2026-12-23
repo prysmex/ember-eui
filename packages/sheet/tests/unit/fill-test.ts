@@ -380,7 +380,7 @@ module('Unit | Sheet | fill', function () {
     );
   });
 
-  test('F7 date series: one sample by a day; a weekly step', function (assert) {
+  test('F7 dates: one sample repeats (as in Airtable); a weekly step continues', function (assert) {
     const dates = (values: unknown[]) => ({
       ...ctx(values.map((d, i) => ({ id: `r${i}`, d }))),
       fields: [{ id: 'd', type: 'date' }] as EuiSheetField<Row>[]
@@ -394,9 +394,9 @@ module('Unit | Sheet | fill', function () {
         )
       ),
       [
-        ['r1', '2026-02-28'],
-        ['r2', '2026-03-01'],
-        ['r3', '2026-03-02']
+        ['r1', '2026-02-27'],
+        ['r2', '2026-02-27'],
+        ['r3', '2026-02-27']
       ]
     );
     assert.deepEqual(
@@ -415,13 +415,13 @@ module('Unit | Sheet | fill', function () {
     assert.deepEqual(
       column(
         fillRange(
-          dates([null, '2026-01-01']),
-          { top: 1, left: 0, bottom: 1, right: 0 },
-          { top: 0, left: 0, bottom: 1, right: 0 }
+          dates([null, '2026-01-01', '2026-01-02']),
+          { top: 1, left: 0, bottom: 2, right: 0 },
+          { top: 0, left: 0, bottom: 2, right: 0 }
         )
       ),
       [['r0', '2025-12-31']],
-      'up goes back a day'
+      'up goes back by the step'
     );
   });
 

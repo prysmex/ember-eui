@@ -18,7 +18,8 @@ one.
   Enter or a double-click) lists the files with links that open them in a
   new tab and remove buttons, and has a file picker when the field has
   `upload`; each upload or removal is saved at once and the editor stays
-  open. Files dropped on a cell, or pasted on one, are uploaded too: the
+  open. Files copied from another cell paste as they are,
+  without an upload. Files dropped on a cell, or pasted on one, are uploaded too: the
   cell shows as pending, then the new files are added to its value as it
   is then; a failed upload marks the cell "Upload failed". An `upload`
   that calls `onProgress(fraction)` (0 to 1 for the whole call, for

@@ -6,6 +6,7 @@
  * backend's aggregations instead, since a summary of the loaded page alone
  * would be wrong.
  */
+import { plainNumber } from './field-types/numeric.ts';
 import { isEmptyValue, resolveType, valueOf } from './fields.ts';
 
 import type { EuiSheetField, FieldType, SheetContext } from './types.ts';
@@ -73,7 +74,7 @@ export function summarize<T>(
       const numbers = toNumbers(type, field, filled);
       if (!numbers || !numbers.length) return '';
       const sum = numbers.reduce((total, n) => total + n, 0);
-      const result = kind === 'sum' ? sum : sum / numbers.length;
+      const result = kind === 'sum' ? sum : averageOf(field, sum, numbers);
       return type.format(result, field, typeContext);
     }
     case 'min':
@@ -94,6 +95,30 @@ export function summarize<T>(
     }
   }
   return '';
+}
+
+/**
+ * The average. A `number` field without `precision` shows every decimal it
+ * is given, so its average is rounded: to four decimals, or to as many as
+ * the numbers have.
+ */
+function averageOf(
+  field: EuiSheetField,
+  sum: number,
+  numbers: readonly number[]
+): number {
+  const average = sum / numbers.length;
+  if (
+    field.type !== 'number' ||
+    (field as { precision?: number }).precision !== undefined
+  ) {
+    return average;
+  }
+  const decimals = numbers.reduce(
+    (most, n) => Math.max(most, plainNumber(n).split('.')[1]?.length ?? 0),
+    4
+  );
+  return Number(average.toFixed(Math.min(decimals, 15)));
 }
 
 /** The type's numbers of these values (those it has one for), or null when it has no `toNumber`. */
@@ -151,17 +176,19 @@ export function summarizeCells<T>(
   }
   if (kind === 'filled') return String(filled);
   if (!numbers.length) return '';
+  const field = fields.length === 1 ? fields[0] : undefined;
   const sum = numbers.reduce((total, n) => total + n, 0);
   const result =
     kind === 'sum'
       ? sum
       : kind === 'average'
-        ? sum / numbers.length
+        ? field
+          ? averageOf(field, sum, numbers)
+          : sum / numbers.length
         : // no spread: a selection may hold more numbers than a call takes
           numbers.reduce((a, b) =>
             kind === 'min' ? Math.min(a, b) : Math.max(a, b)
           );
-  const field = fields.length === 1 ? fields[0] : undefined;
   if (field) {
     const type = resolveType(ctx.types, field) as FieldType<unknown>;
     return type.format(result, field, {

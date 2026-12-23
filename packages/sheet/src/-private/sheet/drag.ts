@@ -44,6 +44,10 @@ export default class SheetDrag<T extends object> {
     this.sheet.frozen.noteScrollLeft();
     this.sheet.frozen.pressing = true;
     const target = event.target as Element;
+    // a press in the editor's text: its arrows move the caret from now on
+    if (this.sheet.edit.editing && this.sheet.dom.isInEditor(target)) {
+      this.sheet.edit.editing.overtyping = false;
+    }
     // before the press moves focus: was this cell the focused one?
     const cell = this.sheet.dom.dataCell(target);
     this.pressOnFocusedCell = !!cell && cell === document.activeElement;

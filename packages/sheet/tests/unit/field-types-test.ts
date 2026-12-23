@@ -259,10 +259,9 @@ module('Unit | Sheet | field types', function () {
     assert.deepEqual(parse('11/19/2026'), {
       error: '"11/19/2026" is not a date'
     });
-    assert.deepEqual(parse('19/11/26'), { error: '"19/11/26" is not a date' });
-    assert.deepEqual(parse('19 Nov 2026'), {
-      error: '"19 Nov 2026" is not a date'
-    });
+    assert.deepEqual(parse('19/11/26'), { value: '2026-11-19' });
+    assert.deepEqual(parse('19 Nov 2026'), { value: '2026-11-19' });
+    assert.deepEqual(parse('19 Nov'), { error: '"19 Nov" is not a date' });
     assert.deepEqual(parse(''), { value: null });
     assert.deepEqual(parse('11/19/2026', mdy), { value: '2026-11-19' });
     assert.deepEqual(parse('19/11/2026', mdy), {

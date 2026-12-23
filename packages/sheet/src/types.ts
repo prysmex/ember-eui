@@ -164,7 +164,7 @@ export interface SheetEditorSignature<
     value: V | null | undefined;
     field: F;
     record: T;
-    /** Initial text: the typed character, else the cell's rejected text, else type.format(value). */
+    /** Initial text: the typed character, else the cell's rejected text, else type.editText(value) (default type.format). */
     draft: string;
     /** The printable key that opened the editor, or null (Enter, F2, double-click). */
     initialKey: string | null;

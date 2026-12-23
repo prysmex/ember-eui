@@ -5,6 +5,8 @@
  * No `Date` parsing of typed text (it is locale-dependent): only ISO
  * strings with a designator are read as instants.
  */
+import { readDay } from './date-text.ts';
+
 import type { DateTimeField, FieldType } from '../types.ts';
 
 const DAY = 86_400_000;
@@ -196,35 +198,41 @@ function isoWall(match: RegExpExecArray): Wall | null {
   return realWall(wall) ? wall : null;
 }
 
-const TYPED =
-  /^(\d{1,2})([/.-])(\d{1,2})\2(\d{4})(?:,?\s+(\d{1,2})(?:[:.](\d{2}))?(?:[:.](\d{2}))?\s*(am|pm|a\.m\.|p\.m\.|a|p)?)?$/i;
+/** The time after a date: `15:30`, `15:30:10`, `3 pm`. */
+const TIME =
+  /,?\s+(\d{1,2})(?:[:.](\d{2}))?(?:[:.](\d{2}))?\s*(am|pm|a\.m\.|p\.m\.|a|p)?$/i;
 
-/** A wall clock typed in the field's order (`D/M/YYYY H:mm[:ss] [am|pm]`), or an ISO string without a designator. */
+/**
+ * A wall clock typed as a date (`readDay`: the field's order, or a month's
+ * name) and an optional time (`H:mm[:ss] [am|pm]`), or an ISO string
+ * without a designator.
+ */
 function readWall(text: string, order: 'dmy' | 'mdy'): Wall | null {
   const iso = ISO.exec(text);
   if (iso && !iso[8]) return isoWall(iso);
-  const match = TYPED.exec(text);
-  if (!match) return null;
-  const a = Number(match[1]);
-  const b = Number(match[3]);
-  let h = Number(match[5] ?? 0);
-  const meridiem = match[8]?.toLowerCase().replace(/\./g, '');
-  // "15:30" needs its minutes; "3 pm" does not
-  if (match[5] !== undefined && match[6] === undefined && !meridiem) {
-    return null;
+  // the whole text first: the year of `21 dic 26` is not an hour
+  const dateOnly = readDay(text, order);
+  if (dateOnly) {
+    const wall = { ...dateOnly, h: 0, mi: 0, s: 0, ms: 0 };
+    return realWall(wall) ? wall : null;
   }
+  const match = TIME.exec(text);
+  const day = match && readDay(text.slice(0, match.index), order);
+  if (!match || !day) return null;
+  let h = Number(match[1]);
+  const meridiem = match[4]?.toLowerCase().replace(/\./g, '');
+  // "15:30" needs its minutes; "3 pm" does not
+  if (match[2] === undefined && !meridiem) return null;
   if (meridiem) {
     if (h < 1 || h > 12) return null;
     const pm = meridiem.startsWith('p');
     h = (h % 12) + (pm ? 12 : 0);
   }
   const wall: Wall = {
-    y: Number(match[4]),
-    m: order === 'dmy' ? b : a,
-    d: order === 'dmy' ? a : b,
+    ...day,
     h,
-    mi: Number(match[6] ?? 0),
-    s: Number(match[7] ?? 0),
+    mi: Number(match[2] ?? 0),
+    s: Number(match[3] ?? 0),
     ms: 0
   };
   return realWall(wall) ? wall : null;
@@ -315,9 +323,8 @@ export const dateTimeFieldType: FieldType<string | null, DateTimeField> = {
     return a < b ? -1 : a > b ? 1 : 0;
   },
   /**
-   * One value continues by a day (a calendar day in the field's zone, so
-   * the time stays across a DST change); two or more with a constant step
-   * in ms continue it. Else `undefined`.
+   * Two or more values with a constant step in ms continue it. Else
+   * `undefined`: one value repeats, as in Airtable.
    */
   series(samples, count, field, direction) {
     const times: number[] = [];
@@ -326,29 +333,8 @@ export const dateTimeFieldType: FieldType<string | null, DateTimeField> = {
       if (ms === null) return undefined;
       times.push(ms);
     }
-    if (!times.length) return undefined;
+    if (times.length < 2) return undefined;
     const start = direction === 1 ? times[times.length - 1]! : times[0]!;
-    if (times.length === 1) {
-      const zone = zoneOf(field);
-      const wall = wallAt(start, zone);
-      return Array.from({ length: count }, (_, k) => {
-        // the next calendar day, counted at noon (no DST edge)
-        const day = new Date(
-          wallMs({ ...wall, h: 12 }) + (k + 1) * direction * DAY
-        );
-        return new Date(
-          instantOf(
-            {
-              ...wall,
-              y: day.getUTCFullYear(),
-              m: day.getUTCMonth() + 1,
-              d: day.getUTCDate()
-            },
-            zone
-          )
-        ).toISOString();
-      });
-    }
     const step = times[1]! - times[0]!;
     for (let i = 2; i < times.length; i++) {
       if (times[i]! - times[i - 1]! !== step) return undefined;

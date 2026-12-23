@@ -425,8 +425,8 @@ module('Integration | Component | EuiSheet fields', function (hooks) {
       .dom('[data-test-subj=euiSheetFieldTypeWarning]', document.body)
       .doesNotExist();
     assert
-      .dom('[data-test-subj=euiSheetFieldOptions]', document.body)
-      .doesNotExist('number has none');
+      .dom('[data-test-subj=euiSheetFieldPrecision]', document.body)
+      .hasValue('', 'a number has its decimals');
     await select(el(typeSel), 'singleSelect');
     assert
       .dom('[data-test-subj=euiSheetFieldTypeWarning]', document.body)

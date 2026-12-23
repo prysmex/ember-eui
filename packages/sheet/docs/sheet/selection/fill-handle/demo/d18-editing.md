@@ -12,7 +12,7 @@ the small square at the range's bottom-right corner down: the cells are
 outlined while you drag, and the release continues both series (`3, 4,
 …` and one week per row). Hold Ctrl or Alt (Option) at the release to
 repeat the two rows instead; Escape during the drag cancels it. A single
-date dragged down goes on by one day; a Status dragged down repeats.
+date dragged down repeats, two go on by their step; a Status dragged down repeats.
 
 Ctrl/Cmd+X cuts the range (Ctrl/Cmd+V puts it back elsewhere), Ctrl/Cmd+D
 fills down and Ctrl/Cmd+R fills right. Ctrl/Cmd+arrows jump to the edge

@@ -39,6 +39,11 @@ class Editing {
   layout: 'cell' | 'panel' | 'expand';
   initialKey: string | null;
   draft: string;
+  /**
+   * Started by typing over the cell: the arrows save and move, as in a
+   * spreadsheet. F2 or a click in the text gives them back to the caret.
+   */
+  overtyping: boolean;
   /** Opened by a click on the type's opener icon (V03 10.3.2: the barcode's camera). */
   opener = false;
   /** The editor's `@onUpload` (attachment fields with `upload`). */
@@ -61,6 +66,7 @@ class Editing {
     this.rect = init.rect;
     this.layout = init.layout;
     this.initialKey = init.initialKey;
+    this.overtyping = init.initialKey !== null;
     this.draft = init.draft;
   }
 }
@@ -160,10 +166,7 @@ export default class SheetEdit<T extends object> {
     const draft =
       initialKey ??
       rejection?.text ??
-      type.format(valueOf(record, field.id), field, {
-        record,
-        messages: this.sheet.messages
-      });
+      this.sheet.cells.editTextOf(record, field);
     this.draft = draft;
     this.draftDirty = false;
     this.editing = new Editing({

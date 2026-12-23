@@ -33,6 +33,16 @@ export function clean(n: number): number {
   return Number(n.toPrecision(15));
 }
 
+/**
+ * A number as text, without its binary noise (`0.1 + 0.2` is `0.3`). Only
+ * noise is dropped: a number that really has 16 or 17 digits keeps them.
+ */
+export function plainNumber(n: number): string {
+  const text = String(n);
+  const short = String(clean(n));
+  return short.length <= text.length - 4 ? short : text;
+}
+
 export const compareNumbers = (
   a: number | null | undefined,
   b: number | null | undefined

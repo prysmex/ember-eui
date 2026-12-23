@@ -1,3 +1,5 @@
+import { readDay } from './date-text.ts';
+
 import type { DateField, FieldType } from '../types.ts';
 
 const ISO = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -34,14 +36,8 @@ function parseDate(text: string, order: 'dmy' | 'mdy'): string | null {
   if (match) {
     return isoOf(Number(match[1]), Number(match[2]), Number(match[3]));
   }
-  match = /^(\d{1,2})([/.-])(\d{1,2})\2(\d{4})$/.exec(text);
-  if (match) {
-    const a = Number(match[1]);
-    const b = Number(match[3]);
-    const y = Number(match[4]);
-    return order === 'dmy' ? isoOf(y, b, a) : isoOf(y, a, b);
-  }
-  return null;
+  const day = readDay(text, order);
+  return day ? isoOf(day.y, day.m, day.d) : null;
 }
 
 function display(iso: string, order: 'dmy' | 'mdy'): string {
@@ -51,8 +47,9 @@ function display(iso: string, order: 'dmy' | 'mdy'): string {
 
 /**
  * `date`: an ISO `YYYY-MM-DD` string or `null`. Reads ISO dates (also with a
- * time part), `YYYY/MM/DD` and `D/M/YYYY` (`/`, `-` or `.`; month first with
- * `dateOrder: 'mdy'`). Shows `DD/MM/YYYY` (or `MM/DD/YYYY`), copies ISO
+ * time part), `YYYY/MM/DD`, `D/M/YYYY` and `D/M/YY` (`/`, `-` or `.`; month
+ * first with `dateOrder: 'mdy'`), and a month's name in English or Spanish
+ * (`21 Dec 2026`, `Dec 21, 2026`, `21 de diciembre de 2026`). Shows `DD/MM/YYYY` (or `MM/DD/YYYY`), copies ISO
  * (PACKAGE-DESIGN.md 5.4).
  */
 export const dateFieldType: FieldType<string | null, DateField> = {
@@ -85,8 +82,8 @@ export const dateFieldType: FieldType<string | null, DateField> = {
     return a < b ? -1 : a > b ? 1 : 0;
   },
   /**
-   * One date continues by one day; two or more with a constant step in
-   * days continue it (a weekly step stays weekly). Else `undefined`.
+   * Two or more dates with a constant step in days continue it (a weekly
+   * step stays weekly). Else `undefined`: one date repeats, as in Airtable.
    */
   series(samples, count, _field, direction) {
     const days: number[] = [];
@@ -96,8 +93,8 @@ export const dateFieldType: FieldType<string | null, DateField> = {
       const [y, m, d] = iso.split('-').map(Number);
       days.push(Date.UTC(y!, m! - 1, d!) / DAY);
     }
-    if (!days.length) return undefined;
-    const step = days.length === 1 ? 1 : days[1]! - days[0]!;
+    if (days.length < 2) return undefined;
+    const step = days[1]! - days[0]!;
     for (let i = 2; i < days.length; i++) {
       if (days[i]! - days[i - 1]! !== step) return undefined;
     }

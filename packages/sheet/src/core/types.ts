@@ -70,6 +70,8 @@ export interface NumberField<T = any> extends EuiSheetField<T> {
   max?: number;
   /** Default '.'. The other of '.' and ',' is read as a thousands separator. */
   decimalSeparator?: '.' | ',';
+  /** Decimals shown. Default: all the value has. The stored value is never rounded. */
+  precision?: number;
 }
 
 export interface CheckboxField<T = any> extends EuiSheetField<T> {
@@ -357,6 +359,23 @@ export interface FieldType<
     field: F,
     context: TypeContext
   ): string;
+  /**
+   * Value → the text its editor opens with. Default: `format`. Give it when
+   * `format` drops part of the value (a rounded number), so that an edit
+   * does not save the shortened text.
+   */
+  editText?(
+    value: V | null | undefined,
+    field: F,
+    context: TypeContext
+  ): string;
+  /**
+   * What a value copied from another field of this type becomes in `field`
+   * when it is pasted (files, which have no text to paste). Without it such
+   * a paste reads the text; in its own field a copied value is always
+   * pasted as it is.
+   */
+  pasteValue?(value: V, field: F): V;
   /** Rules on a stored, non-empty value. */
   validate?(value: V, field: F, context: TypeContext): string[];
   /** For owners that sort their records, and `summarize`'s min and max. The sheet never calls it. */
@@ -414,7 +433,7 @@ export interface FieldType<
    * to the samples (`direction` 1: after the last sample, down or right;
    * -1: before the first, up or left). `undefined` repeats the samples.
    * The built-in number, currency, percent, duration and rating types
-   * continue a constant step; date also continues one date by a day.
+   * continue a constant step, and so do two or more dates.
    */
   series?(
     samples: Array<V | null | undefined>,

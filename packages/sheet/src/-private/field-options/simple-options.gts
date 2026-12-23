@@ -1,6 +1,6 @@
 /**
  * The small option forms of the built-in types in the field editor (V03
- * 6.4): a currency's code and decimals, a percent's decimals, a rating's
+ * 6.4): a currency's code and decimals, a number's or a percent's decimals, a rating's
  * stars, a date's day/month order, a duration's format, a date and
  * time's zone, clock and seconds (V03 10.3), a button's text, icon and
  * colour (10.3.1).
@@ -42,7 +42,7 @@ class OptionsBase extends Component<SheetFieldOptionsSignature> {
   }
 }
 
-/** Decimals of a currency or a percent (0 to 6). */
+/** Decimals of a number, a currency or a percent (0 to 6). */
 class PrecisionRow extends OptionsBase {
   get precision(): number | undefined {
     return this.option('precision') as number | undefined;
@@ -116,7 +116,8 @@ export class CurrencyOptions extends OptionsBase {
   </template>
 }
 
-export class PercentOptions extends OptionsBase {
+/** A number's or a percent's decimals. */
+export class DecimalsOptions extends OptionsBase {
   <template>
     <div
       class="euiSheetFieldEditor__optionRow"

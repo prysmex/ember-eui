@@ -37,6 +37,11 @@ export const percentFieldType: FieldType<number | null, PercentField> = {
     if (value == null) return '';
     return text(value, field);
   },
+  /** Not rounded: an edit must not lose the decimals the cell does not show. */
+  editText(value, field) {
+    if (value == null) return '';
+    return text(value, field);
+  },
   validate(value, field, { messages }) {
     if (typeof value !== 'number' || !Number.isFinite(value)) {
       return [messages.notANumber(String(value))];

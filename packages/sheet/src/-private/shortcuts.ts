@@ -98,6 +98,7 @@ export const SHORTCUT_SECTIONS: readonly ShortcutSection[] = [
         message: 'shortcutSaveRight',
         when: editable
       },
+      { keys: [['Arrows']], message: 'shortcutSaveArrows', when: editable },
       { keys: [['Escape']], message: 'shortcutCancelEdit', when: editable },
       {
         keys: [['Delete'], ['Backspace']],

@@ -5,6 +5,7 @@
  */
 import {
   cellKey,
+  isEmptyValue,
   isReadOnly,
   resolveType,
   sameFieldValue,
@@ -43,6 +44,8 @@ export function partsOf<T>(
   });
 }
 
+export type CopiedMatrix = readonly (readonly CopiedCell[])[];
+
 export interface PasteParts {
   changeSet: ChangeSet | null;
   pending: PendingCell[];
@@ -67,10 +70,49 @@ export interface PasteInsert {
 }
 
 /**
+ * What a pasted text was copied from, when the app still has it: the value
+ * is pasted instead of its text, which may say less (two linked records of
+ * one name, a file).
+ */
+export interface CopiedCell {
+  value: unknown;
+  /** The source field's type name. */
+  type: string;
+  /** The source field, when the paste is on the sheet it was copied from. */
+  fieldId?: string;
+}
+
+/**
+ * The copied value, when the cell can take it as it is: same type, and the
+ * same field or a type that takes them from another (`pasteValue`). A value the
+ * type's rules refuse here (an option this record does not have) is left to
+ * its text, as is an empty one.
+ */
+function copiedValue<T>(
+  ctx: SheetContext<T>,
+  field: EuiSheetField<T>,
+  copied: CopiedCell | undefined,
+  record: T
+): { value: unknown } | null {
+  if (!copied || copied.type !== (field.type ?? 'text')) return null;
+  const type = resolveType(ctx.types, field);
+  const own = copied.fieldId === field.id;
+  if (!own && !type.pasteValue) return null;
+  if (isEmptyValue(type, copied.value)) return null;
+  const value = own ? copied.value : type.pasteValue!(copied.value, field);
+  const errors = type.validate?.(value, field, {
+    record,
+    messages: ctx.messages
+  });
+  return errors?.length ? null : { value };
+}
+
+/**
  * Cell `[i][j]` goes to `anchor + (i, j)` (see `pasteMatrix`). With
  * `resolve`, a text the type answers `{ unresolved }` for is a pending cell
  * instead of a rejection; a row past the end with only pending cells still
  * gets its insert. `insert` places and fills the rows past the end.
+ * `copied`, as large as `matrix`, has the values its texts were copied from.
  */
 export function buildPaste<T>(
   ctx: SheetContext<T>,
@@ -80,6 +122,7 @@ export function buildPaste<T>(
     nextTempId?: () => string;
     resolve?: boolean;
     insert?: PasteInsert;
+    copied?: CopiedMatrix;
   }
 ): PasteParts {
   const patches: CellPatch[] = [];
@@ -120,11 +163,13 @@ export function buildPaste<T>(
       ) as T;
       if (isReadOnly(ctx, field, contextRecord)) return;
       const type = resolveType(ctx.types, field);
-      const result: ParseResult<unknown> = type.parse(text, field, {
-        record: contextRecord,
-        messages: ctx.messages,
-        source: 'paste'
-      });
+      const result: ParseResult<unknown> =
+        copiedValue(ctx, field, options.copied?.[i]?.[j], contextRecord) ??
+        type.parse(text, field, {
+          record: contextRecord,
+          messages: ctx.messages,
+          source: 'paste'
+        });
       if ('unresolved' in result && options.resolve) {
         const cell: PendingCell = {
           fieldId: field.id,
